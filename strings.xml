@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">Kitaplığım</string>
+    <string name="henuz_baslanmadi">Henüz başlanmadı</string>
+    <string name="sayfa_durumu">%1$d / %2$d sayfa (%%%3$d)</string>
+    <string name="okundu">✓ Okundu</string>
+    <string name="yildiz">★</string>
+    <string name="tumu">Tümü</string>
+    <string name="ozet_metni">%1$d kitap · %2$d okundu · %3$d sayfa okundu</string>
+    <string name="liste_bos">Bu seçimde kitap yok.</string>
+    <string name="kitap_ekle">Kitap ekle</string>
+    <string name="kimlik_satiri">BPR251 Ödev 1 | Hayriye Nisa Özkan | 250053430</string>
+    <string name="guncelle">Güncelle</string>
+    <string name="paylas">Paylaş</string>
+    <string name="internette_ara">İnternette ara</string>
+    <string name="kitabi_sil">Kitabı sil</string>
+    <string name="kaydet">Kaydet</string>
+    <string name="durum_basla">Başlamaya ne dersin?</string>
+    <string name="durum_guzel">Güzel gidiyor</string>
+    <string name="durum_yari">Yarıyı geçtin</string>
+    <string name="durum_tebrikler">Tebrikler, bitirdin!</string>
+    <string name="hata_bos">Bu alan boş bırakılamaz</string>
+    <string name="hata_sayfa">1 ile 5000 arasında bir tam sayı girin</string>
+    <string name="hata_aralik">0 ile toplam sayfa arasında bir değer girin</string>
+    <string name="kitap_bulunamadi">Kitap bulunamadı</string>
+    <string name="uygulama_yok">Bu işlemi yapacak uygulama bulunamadı</string>
+</resources>
