@@ -1,0 +1,168 @@
+package com.HayriyeNisaOzkan.kitapligim
+
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.util.Log
+import android.widget.RadioButton
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import com.HayriyeNisaOzkan.kitapligim.databinding.ActivityKitapDetayBinding
+
+class KitapDetayActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityKitapDetayBinding
+    private var mevcutKitap: Kitap? = null
+
+    companion object {
+        const val EXTRA_KITAP_ID = "extra_kitap_id"
+        const val EXTRA_SILINDI = "extra_silindi"
+        private const val TAG_YASAM = "YasamDongusu"
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Log.d(TAG_YASAM, "onCreate cagrildi")
+        binding = ActivityKitapDetayBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        val kitapId = intent.getIntExtra(EXTRA_KITAP_ID, -1)
+        val kitap = KitapDeposu.kitapBul(kitapId)
+
+        if (kitap == null) {
+            Toast.makeText(this, getString(R.string.kitap_bulunamadi), Toast.LENGTH_SHORT).show()
+            finish()
+            return
+        }
+
+        mevcutKitap = kitap
+        ekraniGuncelle(kitap)
+
+        binding.btnGuncelle.setOnClickListener {
+            val girilenSayi = binding.etOkunanSayfa.text.toString().toIntOrNull()
+            if (girilenSayi == null || girilenSayi < 0 || girilenSayi > kitap.sayfaSayisi) {
+                binding.etOkunanSayfa.error = getString(R.string.hata_aralik)
+                return@setOnClickListener
+            }
+
+            KitapDeposu.sayfaGuncelle(kitap.id, girilenSayi)
+            if (girilenSayi < kitap.sayfaSayisi) {
+                KitapDeposu.puanVer(kitap.id, null)
+            }
+            ekraniGuncelle(kitap)
+            sonucHazirla(kitap.id, false)
+        }
+
+        binding.rgPuan.setOnCheckedChangeListener { _, checkedId ->
+            val secilenPuan = when (checkedId) {
+                binding.rbPuan1.id -> 1
+                binding.rbPuan2.id -> 2
+                binding.rbPuan3.id -> 3
+                binding.rbPuan4.id -> 4
+                binding.rbPuan5.id -> 5
+                else -> null
+            }
+            if (kitap.okunduMu() && secilenPuan != null) {
+                KitapDeposu.puanVer(kitap.id, secilenPuan)
+                sonucHazirla(kitap.id, false)
+            }
+        }
+
+        binding.btnPaylas.setOnClickListener {
+            val paylasMetni = "${kitap.ad} - ${kitap.yazar}"
+            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, paylasMetni)
+            }
+            try {
+                startActivity(Intent.createChooser(sendIntent, getString(R.string.paylas)))
+            } catch (e: ActivityNotFoundException) {
+                Toast.makeText(this, getString(R.string.uygulama_yok), Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        binding.btnAra.setOnClickListener {
+            val aramaUri = Uri.parse("https://google.com{Uri.encode(kitap.ad)}")
+            val viewIntent = Intent(Intent.ACTION_VIEW, aramaUri)
+            try {
+                startActivity(viewIntent)
+            } catch (e: ActivityNotFoundException) {
+                Toast.makeText(this, getString(R.string.uygulama_yok), Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        binding.btnSil.setOnClickListener {
+            KitapDeposu.kitapSil(kitap.id)
+            sonucHazirla(kitap.id, true)
+            finish()
+        }
+    }
+
+    private fun ekraniGuncelle(kitap: Kitap) {
+        binding.tvDetayAd.text = kitap.ad
+        binding.tvDetayYazar.text = kitap.yazar
+        binding.tvDetayTur.text = kitap.tur
+        binding.etOkunanSayfa.setText(kitap.okunanSayfa.toString())
+
+        val yuzde = if (kitap.sayfaSayisi > 0) (kitap.okunanSayfa * 100) / kitap.sayfaSayisi else 0
+        binding.tvDurumMesaji.text = when {
+            yuzde == 0 -> getString(R.string.durum_basla)
+            yuzde in 1..49 -> getString(R.string.durum_guzel)
+            yuzde in 50..99 -> getString(R.string.durum_yari)
+            else -> getString(R.string.durum_tebrikler)
+        }
+
+        val bittiMi = kitap.okunduMu()
+        val puanButonlari: List<RadioButton> = listOf(
+            binding.rbPuan1, binding.rbPuan2, binding.rbPuan3, binding.rbPuan4, binding.rbPuan5
+        )
+        for (rb in puanButonlari) {
+            rb.isEnabled = bittiMi
+        }
+        if (!bittiMi) {
+            binding.rgPuan.clearCheck()
+        } else {
+            when (kitap.puan) {
+                1 -> binding.rbPuan1.isChecked = true
+                2 -> binding.rbPuan2.isChecked = true
+                3 -> binding.rbPuan3.isChecked = true
+                4 -> binding.rbPuan4.isChecked = true
+                5 -> binding.rbPuan5.isChecked = true
+            }
+        }
+    }
+
+    private fun sonucHazirla(kitapId: Int, silindi: Boolean) {
+        val cevap = Intent().apply {
+            putExtra(EXTRA_KITAP_ID, kitapId)
+            putExtra(EXTRA_SILINDI, silindi)
+        }
+        setResult(RESULT_OK, cevap)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        Log.d(TAG_YASAM, "onStart cagrildi")
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Log.d(TAG_YASAM, "onResume cagrildi")
+    }
+
+    override fun onPause() {
+        super.onPause()
+        Log.d(TAG_YASAM, "onPause cagrildi")
+    }
+
+    override fun onStop() {
+        super.onStop()
+        Log.d(TAG_YASAM, "onStop cagrildi")
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        Log.d(TAG_YASAM, "onDestroy cagrildi")
+    }
+}
